@@ -1,0 +1,54 @@
+name: CI  # This is the name that appears in the GitHub Actions tab
+
+# When should this workflow run?
+on:
+  push:
+    branches: [ main, develop ]  # Runs when pushing to these branches
+  pull_request:
+    branches: [ main, develop ]  # Runs when opening PRs to these branches
+
+# What jobs should run?
+jobs:
+  test:
+    runs-on: ubuntu-latest  # Use Ubuntu as the runner
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]  # Test on multiple Node versions
+
+    steps:
+    # Step 1: Check out the code from your repository
+    - uses: actions/checkout@v3
+    
+    # Step 2: Set up Node.js
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        
+    # Step 3: Install dependencies
+    - name: Install dependencies
+      run: npm ci  # 'ci' is faster and more reliable than 'install'
+      
+    # Step 4: Run linter
+    - name: Lint
+      run: npm run lint
+      
+    # Step 5: Run unit tests
+    - name: Run unit tests
+      run: npm run test
+      
+    # Step 6: Run end-to-end tests
+    - name: Run e2e tests
+      run: npm run test:e2e
+      
+    # Step 7: Build the application
+    - name: Build
+      run: npm run build
+      
+    # Step 8: Upload coverage reports (optional)
+    - name: Upload coverage
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./coverage/lcov.info
